@@ -1,6 +1,30 @@
 # HANDOFF — graphiti-src (2026-09-15 재구성)
 
-> 문서 버전 v16 — 2026-11-26
+> 문서 버전 v17 — 2026-12-07
+
+## 2026-12-07: filelock security bump (Dependabot #172-177)
+
+- `f529a8b` "fix(deps): bump filelock to 4.3.3 in root and MCP locks" (this session):
+  `uv.lock` and `mcp_server/uv.lock` only, filelock 4.2.1 -> 4.3.3 via
+  `uv lock --upgrade-package filelock` in each project. `server/uv.lock` has no filelock.
+  Targets GHSA-jcf5-mpj4-xfg8, GHSA-gvhc-qmqx-22pq, GHSA-69rv-9gxw-r2jh
+  (affected `>= 4.2.1, <= 4.2.12`, first patched 4.3.0).
+- Upstream sync would not fix it: `upstream/main` locks filelock 3.20.3 (33 upstream commits
+  not merged; not merged in this session).
+- Checks: `uv lock --check` pass for root, `mcp_server`, `server`; `git diff --check` clean;
+  ten-module MCP regression scope with `PYTHONPATH=.:tests` (configuration, core parity, group
+  routing, delete episode, factories, FalkorDB config, runtime diagnostics (+process),
+  subscription shutdown (+process)): 118 passed. Root env sync not run (offline cache lacked numpy).
+- Independent Opus APPROVE recorded; pushed to origin main through the protected pre-push gate
+  (`e37e80d..f529a8b`). Source checkout `~/coding/graphiti-src` fast-forwarded to `f529a8b`.
+- Verified 2026-12-07 ~20:42 KST: `withstanding/graphiti` open Dependabot alerts = 0.
+- Runtime: the operational `mcp_server/.venv` does not install filelock, so no `uv sync` or
+  `graphiti-mcp.service` restart is needed for this change.
+- Candidate worktree `/home/jl/coding/session-work/20261207-graphiti-filelock/graphiti` still
+  registered: `scan-and-clean.sh retire` refused with
+  `작업 중단: 프로세스 사용 여부 확인 불가 PID=417175 부모=python3`. Retire it later.
+- Retention: lock changes and this entry are work product. Deadlines: N/A.
+
 
 ## 2026-11-26: upstream v0.32.1 merge and core 0.32.1 (deployed)
 
