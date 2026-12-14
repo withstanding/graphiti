@@ -1,4 +1,4 @@
-# 로컬 스택 설정: LLM=로컬 vLLM(8012, Qwen3.8-27B-NVFP4), embedder=KURE-v1(로컬 8002, graphiti-eval), DB=FalkorDB(로컬, 볼륨 영속)
+# 로컬 스택 설정: LLM=로컬 vLLM(8012, Qwen4-35B-A3B-NVFP4), embedder=KURE-v1(로컬 8002, graphiti-eval), DB=FalkorDB(로컬, 볼륨 영속)
 server:
   transport: "stdio"
   diagnostics_dir: "/home/jl/coding/graphiti-src/session-work/runtime-observability/asgi"
@@ -7,7 +7,7 @@ server:
 
 llm:
   provider: "openai"
-  model: ${VLLM_MODEL:qwen3.8-27b-nvfp4-a767244d}
+  model: ${VLLM_MODEL:RadixArk/Qwen4-35B-A3B-NVFP4}
   max_tokens: 4096
   structured_output_mode: "json_schema"  # 2026-09-26 실측: vLLM 8012 는 json_schema 를 강제(constrained)한다. json_object 는 thinking off 에서 스키마를 그대로 되돌려 ExtractedEntities 검증 실패
   providers:
