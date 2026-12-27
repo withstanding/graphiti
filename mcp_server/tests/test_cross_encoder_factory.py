@@ -95,7 +95,15 @@ async def test_graphiti_service_does_not_swallow_reranker_configuration_error(mo
     monkeypatch.setattr(CrossEncoderFactory, 'create', fail_reranker_setup)
     monkeypatch.setattr(graphiti_mcp_server, 'Graphiti', Mock(return_value=fake_client))
     service = graphiti_mcp_server.GraphitiService(
-        GraphitiConfig(database=DatabaseConfig(provider='neo4j'))
+        GraphitiConfig(
+            database=DatabaseConfig(provider='neo4j'),
+            llm=LLMConfig(
+                providers=LLMProvidersConfig(openai=OpenAIProviderConfig(api_key='test-key'))
+            ),
+            embedder=EmbedderConfig(
+                providers=EmbedderProvidersConfig(openai=OpenAIProviderConfig(api_key='test-key'))
+            ),
+        )
     )
 
     with pytest.raises(ValueError, match='reranker setup failed'):

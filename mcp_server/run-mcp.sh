@@ -6,5 +6,7 @@ export FALKORDB_PASSWORD="$(grep -m1 '^FALKORDB_PASSWORD=' "$HOME/.config/graphi
 export VLLM_API_KEY="$(tr -d '\r\n' < "$HOME/.config/local-llm/api-key")"
 [ -n "$FALKORDB_PASSWORD" ] || { echo "FALKORDB_PASSWORD 추출 실패" >&2; exit 1; }
 [ -n "$VLLM_API_KEY" ] || { echo "VLLM_API_KEY 추출 실패" >&2; exit 1; }
+# graphiti-core sends anonymous usage events to PostHog unless this is false (ADR 0006).
+export GRAPHITI_TELEMETRY_ENABLED=false
 cd "$(dirname "$0")"
 exec uv run python main.py --config config/config-local-kure.yaml --transport "${MCP_TRANSPORT:-stdio}"
