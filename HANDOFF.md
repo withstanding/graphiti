@@ -1,6 +1,18 @@
 # HANDOFF — graphiti-src (2026-09-15 재구성)
 
-> 문서 버전 v17 — 2026-12-07
+> 문서 버전 v18 — 2026-12-27
+
+## 2026-12-27: transformers security bump (Dependabot #184-185)
+
+- `uv.lock` and `mcp_server/uv.lock` only: transformers -> 5.25.0, the first version that fixes GHSA-p9cj-vqc4-6qf6
+  (`transformers serve` ignores its model pin). The commit message lists the versions this forces.
+- Checks: ten-module MCP regression scope plus `test_cross_encoder_factory.py`: 122 passed. Core tests with the DB
+  drivers disabled: 1121 passed, 11 failed; the same 11 `test_add_triplet` cases fail on the old lock.
+- Not deployed. The operational `mcp_server/.venv` has no transformers. Its only change is click 8.2.1 -> 8.4.2, which
+  `run-mcp.sh` (plain `uv run`) installs at the next service start after `~/coding/graphiti-src` moves to this commit.
+  JL 결정 필요: 운영 체크아웃을 옮기고 재시작할 시점.
+- Still open, no fixed release on 2026-12-27: orjson (#178-183, all versions up to 3.13.0) and pillow (#186-187, up to
+  13.0.0). No `.py` file here imports orjson or uses `ImageMath`; both come in through optional dependencies.
 
 ## 2026-12-07: filelock security bump (Dependabot #172-177)
 
