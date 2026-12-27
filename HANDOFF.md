@@ -1,16 +1,24 @@
 # HANDOFF — graphiti-src (2026-09-15 재구성)
 
-> 문서 버전 v21 — 2026-12-27
+> 문서 버전 v22 — 2026-12-27
 
-## 2026-12-27: graphiti 1.0.1 candidate (not deployed)
+## 2026-12-27: graphiti 1.0.1 deployed
 
-- Branch `claude/core-1.0.1` merges upstream v1.0.1 and pins graphiti-core `>=1.0.1,<1.1`. Decision, evidence, known limits
-  and rollback: `decisions/0006-update-to-graphiti-core-1-0-1.md`.
-- Production still runs 0.32.1 from `34d7d32`. Independent review, publication and deployment are open.
-- Snapshot before the update: `~/Documents/graphiti-falkordb-snapshots/20261227-pre-1.0.1/` (sha256 list inside).
+- `60fd96a` merges upstream v1.0.1 and pins graphiti-core `>=1.0.1,<1.1`; `277dd32` is the published and deployed tip.
+  Decision, evidence, known limits and rollback:
+  `decisions/0006-update-to-graphiti-core-1-0-1.md`. Independent Opus review APPROVE; exact-SHA internal-ci passed.
+- Deployed at 23:42 KST: session-sync timers and services stopped, snapshot taken, checkout fast-forwarded, `uv sync --locked`,
+  service started. The server answered again 6 seconds after the stop. Node and edge counts of all six graphs were equal before and after.
+- After the start: Graphiti Core 1.0.1 in the log, listener on 127.0.0.1:8765 only, telemetry variable `false` in the
+  process, 13 tools, `search_memory_facts`, `search_nodes` and `get_episodes` on `infra-memory`, `infra-wiki` and `coding-wiki`
+  without error, a call without a group refused, one session-sync v2 run with 0 dead letters, NRestarts 0.
+- Snapshots: `~/Documents/graphiti-falkordb-snapshots/20261227-pre-1.0.1/` (22:49, used for the rehearsal) and
+  `20261227-at-switch-1.0.1/` (service stopped).
 - Callers must now name a group on every call. session-sync v2 already does. Claude Code and Hermes read the tool schema
-  from the server and need a new session after the deployment.
+  from the server and need a new session.
 - orjson alerts #178-183 lose their subject in the root and MCP locks; meteorjson replaces it until 2027-05-31.
+- Optional next steps: check the group name in `add_memory` with `validate_group_id`, so that a malformed name is refused and
+  not queued and dropped; set the `graphiti_core.driver.falkordb_driver` logger to WARNING to keep the index lines out of the journal.
 
 ## 2026-12-27: transformers security bump (Dependabot #184-185)
 
