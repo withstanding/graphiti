@@ -1,6 +1,16 @@
 # HANDOFF — graphiti-src (2026-09-15 재구성)
 
-> 문서 버전 v20 — 2026-12-27
+> 문서 버전 v21 — 2026-12-27
+
+## 2026-12-27: graphiti 1.0.1 candidate (not deployed)
+
+- Branch `claude/core-1.0.1` merges upstream v1.0.1 and pins graphiti-core `>=1.0.1,<1.1`. Decision, evidence, known limits
+  and rollback: `decisions/0006-update-to-graphiti-core-1-0-1.md`.
+- Production still runs 0.32.1 from `34d7d32`. Independent review, publication and deployment are open.
+- Snapshot before the update: `~/Documents/graphiti-falkordb-snapshots/20261227-pre-1.0.1/` (sha256 list inside).
+- Callers must now name a group on every call. session-sync v2 already does. Claude Code and Hermes read the tool schema
+  from the server and need a new session after the deployment.
+- orjson alerts #178-183 lose their subject in the root and MCP locks; meteorjson replaces it until 2027-05-31.
 
 ## 2026-12-27: transformers security bump (Dependabot #184-185)
 
