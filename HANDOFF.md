@@ -1,6 +1,6 @@
 # HANDOFF — graphiti-src (2026-09-15 재구성)
 
-> 문서 버전 v19 — 2026-12-27
+> 문서 버전 v20 — 2026-12-27
 
 ## 2026-12-27: transformers security bump (Dependabot #184-185)
 
@@ -16,6 +16,11 @@
 - Rollback: check out `mcp_server/uv.lock` from `a1400a0`, then stop, `uv sync --locked` in `mcp_server/`, start.
 - Still open, no fixed release on 2026-12-27: orjson (#178-183, all versions up to 3.13.0) and pillow (#186-187, up to
   13.0.0). No `.py` file here imports orjson or uses `ImageMath`; both come in through optional dependencies.
+- Next actions: raise orjson first when a fixed release appears (two of its alerts are critical). Raise the dev-only
+  jupyter-server from 2.20.0 to 2.21.0 (GHSA-c3mw-737p-c7g2; OSV reports it, Dependabot has no open alert).
+- Published by this session: `28652ae` (locks) and `b4fe8b0` (deployment record), each with an Opus APPROVE and internal-ci.
+  Alerts #184-185 closed at 17:32 KST. No prior-session commits were admitted. Outputs: work product only. Deadlines: N/A.
+  Session record: `~/coding/session-work/20261227-dependabot/HANDOFF.md` on Spark.
 
 ## 2026-12-07: filelock security bump (Dependabot #172-177)
 
@@ -35,9 +40,7 @@
 - Verified 2026-12-07 ~20:42 KST: `withstanding/graphiti` open Dependabot alerts = 0.
 - Runtime: the operational `mcp_server/.venv` does not install filelock, so no `uv sync` or
   `graphiti-mcp.service` restart is needed for this change.
-- Candidate worktree `/home/jl/coding/session-work/20261207-graphiti-filelock/graphiti` still
-  registered: `scan-and-clean.sh retire` refused with
-  `작업 중단: 프로세스 사용 여부 확인 불가 PID=417175 부모=python3`. Retire it later.
+- The 2026-12-07 candidate worktree no longer exists (checked 2026-12-27).
 - Retention: lock changes and this entry are work product. Deadlines: N/A.
 
 
