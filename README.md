@@ -1,3 +1,6 @@
+> **This is a fork.** It adds a local, single-machine setup of the MCP server. To install that setup, follow
+> [LOCAL_SETUP.md](LOCAL_SETUP.md). The rest of this page is the upstream README.
+
 <p align="center">
   <a href="https://www.getzep.com/">
     <img src="https://github.com/user-attachments/assets/119c5682-9654-4257-8922-56b7cb8ffd73" width="150" alt="Zep Logo">

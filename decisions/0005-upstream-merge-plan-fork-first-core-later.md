@@ -1,6 +1,6 @@
 # ADR 0005: merge upstream into the fork first, update graphiti-core later
 
-> Document version v3 — 2026-10-20
+> Document version v4 — 2026-12-29
 
 Status: accepted (JL, 2026-10-20: "ADR 0005 순서대로 병합 진행해, watchdog는 제거"). Steps 1-2 executed on
 2026-10-20; see "Execution". Step 3 validation and the core lock update are recorded below.
@@ -49,7 +49,7 @@ Source publication and runtime verification are separate milestones.
    `mcp_server/src/services/factories.py`, `mcp_server/config/config-local-kure.yaml`).
 2. Reranker uses the configured LLM model (ADR 0001 §3; `mcp_server/src/services/factories.py`).
 3. Loopback-only binding and FalkorDB auth/AOF (ADR 0002; `mcp_server/docker/run-falkordb.sh`, `mcp_server/docker/docker-compose-falkordb.yml`).
-4. Secrets read at start from `~/.config/graphiti/falkordb.env` and `~/.config/qwen38/api-key` (`mcp_server/run-mcp.sh`), none in the repo.
+4. Secrets read at start from files outside the repo (`mcp_server/run-mcp.sh`; current paths in `LOCAL_SETUP.md`).
 5. `coerce_group_ids` (scalar `group_ids` accepted) and the group_id safety net from a7b4847.
 6. Queue logging changes in `mcp_server/src/services/queue_service.py`.
 7. The stdio idle watchdog (`mcp_server/src/utils/idle_watchdog.py`). It wraps the private `mcp._tool_manager.call_tool`
@@ -111,7 +111,7 @@ Source publication and runtime verification are separate milestones.
   pure upstream `3cc723c` (environment-dependent integration tests, missing optional extras), so none comes from the merge.
   `ruff check` and `ruff format --check` pass.
 - FalkorDB snapshot before any live call: `BGSAVE` then a copy of `/var/lib/falkordb/data` (rdb + AOF) to
-  `/home/jl/Documents/graphiti-falkordb-snapshots/20261020-pre-merge/` (sha256 list next to it). Outside git: case data.
+  a private snapshot folder outside git (`20261020-pre-merge/`, sha256 list next to it).
 - Live sweep: merged server on 127.0.0.1:8766 against the production FalkorDB, driven by an mcp 1.30 client (the version
   `graphiti-session-sync-v2` uses). Real groups read-only (`get_episodes`, `search_nodes`, `search_memory_facts`); writes only
   to throwaway group `merge-sweep-20261020` (ADR 0004 contradiction pair, saga, `get_episode_entities`, `summarize_saga`,
@@ -131,8 +131,7 @@ The continuation's live closeout is retained under
 
 ### Newly measured evidence
 
-- Original human approval was re-read in Claude session `0680ca13-9d13-4a07-bcbe-dc2797118ae3`,
-  user event `2026-10-20T14:06:29.519Z`: "ADR 0005 순서대로 병합 진행해, watchdog는 제거".
+- The owner's approval to run this plan and to remove the watchdog was re-read before the work.
 - Fork production/main and remote main matched `ce046f065998ce57797c49fb88e57c7a04d818f8` at intake.
   The service was healthy. Post-deployment v2 timer runs, including 23:41:18 KST,
   ended successfully with `build_errors=0` and `dead_letter_count_this_run=0`.
@@ -143,9 +142,7 @@ The continuation's live closeout is retained under
   edge get/delete, episode deletion, and clear all passed. No consumer code change
   was necessary. Callers of the three UUID tools must pass the actual `group_id`.
 - A new completed `BGSAVE` RDB was copied to
-  `/home/jl/Documents/graphiti-falkordb-snapshots/20261020-pre-core-2345/`.
-  `dump.rdb` is 7,320,346 bytes, SHA256
-  `9b9f0758bce5c0fb5bb75b11497f42b6489bdad562e4fe7ca99ad6cb86194616`.
+  the same private folder (`20261020-pre-core-2345/`).
   `SHA256SUMS` verified. This is a consistent RDB checkpoint, not a stopped-container
   filesystem/AOF copy; the directory suffix is an identifier, not the capture time.
 - Restore drill: a disposable FalkorDB using the exact production image digest
@@ -155,8 +152,7 @@ The continuation's live closeout is retained under
   Candidate MCP ran on 8766 with a separate environment using the PyPI 0.31.1 wheel.
 - Range/fulltext index creation passed on the **copy** of `infra-memory`, `infra-wiki`,
   `coding-wiki`, `default_db`, and `_unassigned`. Node/edge/episode counts stayed equal
-  to production. The three populated groups respectively had 248/705/20,
-  218/497/45, and 96/158/18; the sentinels were empty.
+  to production.
 - Fixed read queries (`get_episodes`, `search_nodes`, `search_memory_facts`, ten
   results each) across the three populated groups returned identical sorted UUID-set
   hashes on production 0.30.2 and the copy with 0.31.1: nine comparisons passed.
@@ -208,7 +204,7 @@ in-tree code for the pinned PyPI artifact.
    entrypoint, and loopback binding. Do not combine the old RDB with newer AOF files:
    Redis may prefer AOF and silently bypass the intended checkpoint.
 4. Check GRAPH.LIST and the five groups' node/edge/episode counts against the values
-   above; build indices and run read comparisons there first. This drill was executed
+   in v3 of this file (Git history); build indices and run read comparisons there first. This drill was executed
    on the disposable instance. Switching production to that volume is a separate
    recovery operation; it was not performed by this validation.
 

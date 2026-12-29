@@ -1,9 +1,9 @@
 # ADR 0006: update the fork and the MCP server to graphiti 1.0.1
 
-> Document version v2 — 2026-12-27
+> Document version v3 — 2026-12-29
 
 Status: accepted. JL approved updating to v1.0.1 on the condition that security concerns are filtered out. Published as
-`277dd32` and deployed on 2026-12-27; the deployment record is in `HANDOFF.md`. Amends ADR 0002 (the `_unassigned` default group is
+`277dd32` and deployed on 2026-12-27; the deployment record is in the private operating log (see `HANDOFF.md`). Amends ADR 0002 (the `_unassigned` default group is
 gone) and continues ADR 0005 (its fork protections stay, except the missing-group warning, which 1.x replaces with an error).
 
 ## Decision
@@ -81,6 +81,6 @@ The samples are small. They show no loss of quality, not an improvement. A calle
 
 Run the previous commit `34d7d324413a650714aa44225436b278ebf8ecc5` with its own lock. No data restore is needed, because
 0.32.1 works on data written by 1.0.1. The snapshot taken before the update is
-`~/Documents/graphiti-falkordb-snapshots/20261227-pre-1.0.1/` on Spark; it loaded into two disposable copies.
-A second one, taken with the service stopped at the switch, is `~/Documents/graphiti-falkordb-snapshots/20261227-at-switch-1.0.1/`.
+`20261227-pre-1.0.1/` in the private snapshot folder; it loaded into two disposable copies.
+A second one, taken with the service stopped at the switch, is `20261227-at-switch-1.0.1/` in the same folder.
 Restoring either over the production append-only file was not rehearsed.

@@ -1,5 +1,7 @@
 # ADR 0001: 로컬 vLLM + KURE-v1 + FalkorDB 스택으로 Graphiti MCP 구성
 
+> 문서 버전 v1 — 2026-12-29
+
 ## 상태
 Accepted (2026-09-15)
 
@@ -11,8 +13,8 @@ Accepted (2026-09-15)
 
 ## 결정
 1. **LLM**: 로컬 vLLM(`http://127.0.0.1:8012/v1`, 모델 `qwen3.8-27b-nvfp4-a767244d`)을
-   openai 호환 provider로 사용. API 키는 `~/.hermes/config.yaml`의 것을 그대로 재사용
-   (레포에 평문 커밋 안 함, `run-mcp.sh`가 실행 시점에 추출).
+   openai 호환 provider로 사용. API 키는 저장소 밖 파일에서
+   `run-mcp.sh`가 실행 시점에 읽는다(현재 위치는 `LOCAL_SETUP.md`).
 2. **Embedder**: KURE-v1(`nlpai-lab/KURE-v1`, 1024dim, 한국어 특화)을
    `~/coding/graphiti-eval/kure_server.py`가 OpenAI 호환 `/v1/embeddings`로 서빙(포트 8002).
    graphiti-core 자체는 sentence-transformers provider를 config 스키마로 노출하지 않아서
@@ -40,11 +42,11 @@ Accepted (2026-09-15)
    실측: `curl .../v1/chat/completions -d model=qwen3.8-27b-nvfp4-a767244d`
    가 200 정상 응답(패치 전 `gpt-4.1-nano`는 404). `uv sync --extra providers`로 sentence-transformers는
    설치해 뒀으니 BGE 로컬 폴백도 필요시 쓸 수 있는 상태로 유지.
-4. **DB**: FalkorDB 도커, 비밀번호는 `~/.hermes/.env`의 `FALKORDB_PASSWORD`를 재사용(다른
-   서비스와 공유), 볼륨 `graphiti_falkordb_data`로 영속화.
+4. **DB**: FalkorDB 도커, 비밀번호는 저장소 밖 파일의 `FALKORDB_PASSWORD`(현재 위치는
+   `LOCAL_SETUP.md`), 볼륨 `graphiti_falkordb_data`로 영속화.
 
 ## 왜 upstream(getzep/graphiti)에 직접 push 안 하는가
-`origin`을 `lntp-k/graphiti`(fork, push 가능)로 두고, `upstream`(getzep/graphiti 원본)은
+`origin`을 `withstanding/graphiti`(fork, push 가능)로 두고, `upstream`(getzep/graphiti 원본)은
 push를 `DISABLED`로 등록해 pull-only로만 쓴다. 로컬 커스터마이징(config, 런처)은
 `origin`에만 push한다 ([[feedback_git_fork_workflow]] 원칙).
 
